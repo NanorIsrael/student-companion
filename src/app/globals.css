@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Use the Tailwind utilities generated from @theme
+ * (e.g. bg-surface, text-muted, border-line, bg-primary) instead of raw colors.
+ */
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --primary: #4338ca;
+  --primary-foreground: #ffffff;
+  --danger: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1120;
+    --surface: #111827;
+    --foreground: #e5e7eb;
+    --muted: #9ca3af;
+    --line: #1f2937;
+    --primary: #818cf8;
+    --primary-foreground: #0b1120;
+    --danger: #f87171;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

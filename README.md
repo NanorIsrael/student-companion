@@ -1,14 +1,86 @@
-# Expense Tracker
+# Student Companion
 
-> This is the starter project used in my [Claude Code course](https://codewithmosh.com/p/claude-code).
+A mobile-first web app that helps students organize class schedules, assignments, tests, exams and deadlines in one place, with email reminders.
 
-A basic expense tracker app built with React. It intentionally has a bug, poor UI, and messy code — all of which we fix together throughout the course.
+- **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
+- **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-## Getting Started
+> **Status:** Step 1 of 10 (project initialization). Pages are placeholders; the database schema, authentication and features come in the following steps (see Section 12.3 of the scope).
+
+## Stack
+
+Next.js (App Router, TypeScript) · PostgreSQL · Drizzle ORM · Tailwind CSS · Zod · Vitest · Playwright
+
+## Prerequisites
+
+- **Node.js 22+**
+- **pnpm 10** — enable through Corepack (bundled with Node): `corepack enable pnpm`, or prefix commands with `corepack`, e.g. `corepack pnpm install`
+- **Docker** with Docker Compose (for the local database and email catcher)
+
+## Getting started
 
 ```bash
-npm install
-npm run dev
+# 1. Install dependencies
+pnpm install
+
+# 2. Create your local environment file
+cp .env.example .env
+
+# 3. Start PostgreSQL and Mailpit
+pnpm services:up
+
+# 4. Apply database migrations
+pnpm db:migrate
+
+# 5. Start the dev server
+pnpm dev
 ```
 
-Then open your browser at `http://localhost:5173`.
+Open http://localhost:3000. Check the database connection at http://localhost:3000/api/health.
+
+Mailpit (catches all outgoing email in development) runs at http://localhost:8025.
+
+## Scripts
+
+| Command                                   | What it does                                              |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `pnpm dev`                                | Start the development server                              |
+| `pnpm build` / `pnpm start`               | Production build / run it                                 |
+| `pnpm lint`                               | ESLint                                                    |
+| `pnpm format` / `pnpm format:check`       | Prettier (write / check)                                  |
+| `pnpm typecheck`                          | TypeScript type-check                                     |
+| `pnpm test` / `pnpm test:watch`           | Unit tests (Vitest)                                       |
+| `pnpm test:e2e`                           | End-to-end tests (Playwright, mobile + desktop viewports) |
+| `pnpm db:generate`                        | Generate a SQL migration from `src/db/schema.ts`          |
+| `pnpm db:migrate`                         | Apply pending migrations                                  |
+| `pnpm db:studio`                          | Browse the database in Drizzle Studio                     |
+| `pnpm services:up` / `pnpm services:down` | Start / stop local Postgres and Mailpit                   |
+
+The first time you run end-to-end tests, install the browser: `pnpm exec playwright install chromium`. Alternatively, use your installed Google Chrome with no download: `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`. The tests need the local services running.
+
+## Project structure
+
+```
+src/
+  app/
+    (app)/            # signed-in area: dashboard, timetable, tasks, calendar
+    api/health/       # health check (app + database)
+  components/         # shared UI (navigation, page header, empty state)
+  db/                 # Drizzle client, schema, migrations
+  lib/                # shared utilities (validated environment variables)
+tests/
+  unit/               # Vitest
+  e2e/                # Playwright
+```
+
+## Conventions
+
+- **Mobile-first:** style for small screens first, then add `md:`/`lg:` overrides. The bottom tab bar is the primary navigation on phones.
+- **Design tokens:** use the theme colors in `src/app/globals.css` (`bg-surface`, `text-muted`, `border-line`, `bg-primary`…) rather than raw colors.
+- **Server first:** default to Server Components; add `"use client"` only for interactive pieces.
+- **Environment variables:** declare and validate them in `src/lib/env.ts` and document them in `.env.example` (a unit test checks this).
+- **Next.js version:** this project uses a recent Next.js with Cache Components enabled. See `AGENTS.md` and the docs bundled in `node_modules/next/dist/docs/`.
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, format check, type-check, unit tests, migrations, a production build and the Playwright tests against a Postgres service container.
