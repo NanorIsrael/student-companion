@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 1 of 10 (project initialization). Pages are placeholders; the database schema, authentication and features come in the following steps (see Section 12.3 of the scope).
+> **Status:** Step 2 of 10 done (project initialization, database schema). Pages are placeholders; authentication and features come in the following steps (see Section 12.3 of the scope).
 
 ## Stack
 
@@ -50,6 +50,7 @@ Mailpit (catches all outgoing email in development) runs at http://localhost:802
 | `pnpm format` / `pnpm format:check`       | Prettier (write / check)                                  |
 | `pnpm typecheck`                          | TypeScript type-check                                     |
 | `pnpm test` / `pnpm test:watch`           | Unit tests (Vitest)                                       |
+| `pnpm test:integration`                   | Database integration tests (needs services + migrations)  |
 | `pnpm test:e2e`                           | End-to-end tests (Playwright, mobile + desktop viewports) |
 | `pnpm db:generate`                        | Generate a SQL migration from `src/db/schema.ts`          |
 | `pnpm db:migrate`                         | Apply pending migrations                                  |
@@ -66,10 +67,13 @@ src/
     (app)/            # signed-in area: dashboard, timetable, tasks, calendar
     api/health/       # health check (app + database)
   components/         # shared UI (navigation, page header, empty state)
-  db/                 # Drizzle client, schema, migrations
+  db/
+    schema/           # Drizzle tables: auth, academics, notifications, enums
+    migrations/       # generated SQL migrations (commit these)
   lib/                # shared utilities (validated environment variables)
 tests/
-  unit/               # Vitest
+  unit/               # Vitest (no database)
+  integration/        # Vitest against PostgreSQL (each test rolls back)
   e2e/                # Playwright
 ```
 
@@ -81,6 +85,13 @@ tests/
 - **Environment variables:** declare and validate them in `src/lib/env.ts` and document them in `.env.example` (a unit test checks this).
 - **Next.js version:** this project uses a recent Next.js with Cache Components enabled. See `AGENTS.md` and the docs bundled in `node_modules/next/dist/docs/`.
 
+## Database
+
+- Change tables in `src/db/schema/`, then run `pnpm db:generate` and commit the new file in `src/db/migrations/`. Never edit an applied migration; add a new one.
+- Things Drizzle can't express go in a custom migration: `pnpm drizzle-kit generate --custom --name=<name>` (see `0002_defer_notification_reminder_fk.sql`).
+- Every table that holds student data has a `user_id`. Courses, tasks and reminders use composite foreign keys so records can only reference data owned by the same user.
+- `class_slots.day_of_week`: 0 = Monday … 6 = Sunday. Times are local to the user's time zone; instants are `timestamptz` (UTC).
+
 ## Continuous integration
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, format check, type-check, unit tests, migrations, a production build and the Playwright tests against a Postgres service container.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, format check, type-check, unit tests, migrations, database integration tests, a production build and the Playwright tests against a Postgres service container.
