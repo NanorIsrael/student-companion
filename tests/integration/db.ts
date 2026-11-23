@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import { afterAll } from "vitest";
 import * as schema from "@/db/schema";
+import type { Transaction } from "@/db/types";
 
 /**
  * Test database helpers. Each test runs inside a transaction that is rolled
  * back afterwards, so tests never leave data behind and can run in any order.
+ * Services that open their own transaction get a nested one (a savepoint).
  */
 
-export type TestDb = NodePgDatabase<typeof schema>;
+export type TestDb = Transaction;
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -19,13 +21,18 @@ afterAll(async () => {
 
 type Ctx = { db: TestDb; client: PoolClient };
 
+class RollbackSignal extends Error {}
+
 export async function withRollback(fn: (ctx: Ctx) => Promise<void>): Promise<void> {
   const client = await pool.connect();
   try {
-    await client.query("BEGIN");
-    await fn({ db: drizzle({ client, schema }), client });
+    await drizzle({ client, schema }).transaction(async (tx) => {
+      await fn({ db: tx, client });
+      throw new RollbackSignal(); // always roll back
+    });
+  } catch (error) {
+    if (!(error instanceof RollbackSignal)) throw error;
   } finally {
-    await client.query("ROLLBACK");
     client.release();
   }
 }

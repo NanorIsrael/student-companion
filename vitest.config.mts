@@ -4,7 +4,14 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     // fileURLToPath (not URL.pathname) so paths with spaces/brackets resolve.
-    alias: [{ find: /^@\//, replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}` }],
+    alias: [
+      { find: /^@\//, replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}` },
+      // "server-only" throws when imported outside Next.js; tests run server code directly.
+      {
+        find: /^server-only$/,
+        replacement: fileURLToPath(new URL("./tests/support/server-only.ts", import.meta.url)),
+      },
+    ],
   },
   test: {
     environment: "node",

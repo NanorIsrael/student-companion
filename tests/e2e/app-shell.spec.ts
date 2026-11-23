@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { register } from "./helpers";
 
 const sections = ["Dashboard", "Timetable", "Tasks", "Calendar"];
 
-test("home redirects to the dashboard", async ({ page }) => {
+test("signed-out visitors to the home page are sent to login", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
 });
 
 test("primary navigation reaches every section", async ({ page }) => {
-  await page.goto("/dashboard");
+  await register(page);
   const nav = page.getByRole("navigation", { name: "Primary" }).filter({ visible: true });
 
   for (const name of sections) {
@@ -19,10 +20,21 @@ test("primary navigation reaches every section", async ({ page }) => {
   }
 });
 
-test("page does not scroll horizontally", async ({ page }) => {
-  await page.goto("/dashboard");
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+test("pages do not scroll horizontally", async ({ page }) => {
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+
+  await register(page);
+  for (const path of ["/dashboard", "/profile"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
 });

@@ -925,6 +925,9 @@ All Phase 1 development decisions should support this objective.
 | D16 | Soft delete frees the email by moving it to `deleted_email` and writing a unique placeholder into `email`, instead of a partial unique index. | Better Auth looks users up by email. With a partial index, a deleted account would still be found and block re-registration. |
 | D17 | Ownership is enforced by composite foreign keys on `(id, user_id)` for courses, tasks and reminders. | Data isolation holds even if application code has a bug (Section 4). |
 
+| D18 | Email is sent over SMTP with nodemailer: Mailpit in development, Resend's SMTP endpoint in production. Templates are plain TypeScript functions (HTML + text) with escaped user content. React Email is deferred. | One dependency and one code path for every environment. Resend stays the provider without its SDK. |
+| D19 | Better Auth's built-in rate limiter is left at its default (on in production only, in memory). No custom rate limiting is built (D9 still applies). | It comes free with the library and adds no Phase 1 work. It isn't relied on as the brute-force defence promised for later. |
+
 ## Open Items (to resolve before or during Phase 1)
 
 - Hosting provider, budget, sending domain, and email provider confirmation (see `tech-stack.md`, Section 8).

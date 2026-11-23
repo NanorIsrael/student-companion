@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The default bottom-left position covers the mobile bottom tab bar in development.
+  devIndicators: { position: "top-left" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -47,7 +47,7 @@ A single **Next.js (TypeScript)** application backed by **PostgreSQL**, plus a s
 | UI primitives            | Accessible headless components (e.g. **Radix UI** primitives) only where needed: dialog, popover, combobox | Keyboard and screen-reader accessibility toward WCAG 2.1 AA without a heavy component library.                                                                                                               |
 | Calendar                 | **Custom-built** month, week, and mobile agenda views                                                      | Full calendar libraries are heavy and poorly suited to 360px screens; the required views are simple.                                                                                                         |
 | Date / time              | **date-fns** + **@date-fns/tz**                                                                            | Small, tree-shakeable; converts between UTC instants and the user's IANA time zone.                                                                                                                          |
-| Email                    | **Resend** + **React Email** templates                                                                     | Simple API; one provider for password reset and reminder emails.                                                                                                                                             |
+| Email                    | **nodemailer** over SMTP: **Mailpit** (development) / **Resend SMTP** (production)                         | One code path for every environment; Resend remains the provider. Templates are typed functions producing HTML + text (React Email deferred, scope D18).                                                     |
 | Reminder worker          | Separate **Node.js** process (same codebase) polling every minute                                          | Claims due reminders atomically (`pending` → `processing` with `SKIP LOCKED`), sends email, creates the in-app notification, and records the result. No queue infrastructure needed.                         |
 | Unit / integration tests | **Vitest**                                                                                                 | Fast; covers business logic (overdue derivation, recurrence, overlaps, reminders, time zones, data isolation).                                                                                               |
 | End-to-end tests         | **Playwright**                                                                                             | Core workflows, including a mobile viewport.                                                                                                                                                                 |
@@ -126,15 +126,16 @@ student-companion/
 
 ## 5. Environment Variables
 
-| Variable                    | Purpose                                         |
-| --------------------------- | ----------------------------------------------- |
-| `DATABASE_URL`              | PostgreSQL connection string                    |
-| `BETTER_AUTH_SECRET`        | Session/token signing secret                    |
-| `APP_BASE_URL`              | Public URL used in email links                  |
-| `RESEND_API_KEY`            | Email provider API key (production)             |
-| `EMAIL_FROM`                | Sender address, e.g. `reminders@yourdomain.com` |
-| `SMTP_HOST`, `SMTP_PORT`    | Local Mailpit settings (development)            |
-| `REMINDER_POLL_INTERVAL_MS` | Worker interval (default `60000`)               |
+| Variable                     | Purpose                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `DATABASE_URL`               | PostgreSQL connection string                                                   |
+| `APP_BASE_URL`               | Public URL used in email links and as Better Auth's base URL                   |
+| `BETTER_AUTH_SECRET`         | Session/token signing secret (32+ characters)                                  |
+| `EMAIL_FROM`                 | Sender, e.g. `Student Companion <reminders@yourdomain.com>`                    |
+| `SMTP_HOST`, `SMTP_PORT`     | Mailpit (`localhost:1025`) in development; `smtp.resend.com:465` in production |
+| `SMTP_SECURE`                | `true` for implicit TLS (port 465)                                             |
+| `SMTP_USER`, `SMTP_PASSWORD` | Empty for Mailpit; `resend` / Resend API key in production                     |
+| `REMINDER_POLL_INTERVAL_MS`  | Worker interval (default `60000`, added in the reminders step)                 |
 
 ---
 

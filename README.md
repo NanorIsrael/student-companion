@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 2 of 10 done (project initialization, database schema). Pages are placeholders; authentication and features come in the following steps (see Section 12.3 of the scope).
+> **Status:** Step 3 of 10 done (project initialization, database schema, authentication). Dashboard, timetable, tasks and calendar are still placeholders (see Section 12.3 of the scope).
 
 ## Stack
 
@@ -70,7 +70,9 @@ src/
   db/
     schema/           # Drizzle tables: auth, academics, notifications, enums
     migrations/       # generated SQL migrations (commit these)
-  lib/                # shared utilities (validated environment variables)
+  lib/                # shared utilities: env, validation schemas, time zones
+  server/             # server-only logic: auth, account service, email
+  proxy.ts            # optimistic signed-out redirect
 tests/
   unit/               # Vitest (no database)
   integration/        # Vitest against PostgreSQL (each test rolls back)
@@ -84,6 +86,14 @@ tests/
 - **Server first:** default to Server Components; add `"use client"` only for interactive pieces.
 - **Environment variables:** declare and validate them in `src/lib/env.ts` and document them in `.env.example` (a unit test checks this).
 - **Next.js version:** this project uses a recent Next.js with Cache Components enabled. See `AGENTS.md` and the docs bundled in `node_modules/next/dist/docs/`.
+
+## Authentication
+
+- **Better Auth** (email + password, database sessions), configured in `src/server/auth/auth.ts` and served at `/api/auth/*`.
+- **Data Access Layer:** `requireUser()` / `getCurrentUser()` in `src/server/auth/session.ts`. Every page, server action and service that touches student data starts there. `src/proxy.ts` only does an optimistic redirect for signed-out visitors; it isn't the security boundary.
+- With Cache Components, reading the session is request-time work, so components that call `requireUser()` must render inside `<Suspense>`.
+- Password reset emails go to **Mailpit** in development: open http://localhost:8025 to click the link.
+- **Account deletion is a soft delete** (`softDeleteAccount` in `src/server/account/account-service.ts`). It frees the email, ends all sessions, removes the password hash and cancels reminders.
 
 ## Database
 

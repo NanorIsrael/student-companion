@@ -12,6 +12,12 @@ concurrency:
 env:
   DATABASE_URL: postgres://student:student@localhost:5432/student_companion
   APP_BASE_URL: http://localhost:3000
+  # Test-only secret; production uses a real secret from the hosting platform.
+  BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+  EMAIL_FROM: "Student Companion <no-reply@localhost>"
+  SMTP_HOST: localhost
+  SMTP_PORT: "1025"
+  MAILPIT_URL: http://localhost:8025
 
 jobs:
   check:
@@ -33,6 +39,13 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
+      # Catches emails (password reset) so end-to-end tests can read them.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     steps:
       - uses: actions/checkout@v4
