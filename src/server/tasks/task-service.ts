@@ -67,7 +67,8 @@ const isUuid = (value: string) => UUID_PATTERN.test(value);
 /** Reminders the student can still edit (shown on the form); others are history. */
 const EDITABLE_REMINDER_STATUSES: ReminderStatus[] = ["pending", "cancelled"];
 
-const listColumns = {
+/** Columns for TaskListItem (with a left join on courses). */
+export const taskListColumns = {
   id: academicTasks.id,
   title: academicTasks.title,
   type: academicTasks.type,
@@ -108,7 +109,7 @@ export async function listTasks(
       : [asc(academicTasks.status), asc(academicTasks.dueAt), asc(academicTasks.createdAt)];
 
   return db
-    .select(listColumns)
+    .select(taskListColumns)
     .from(academicTasks)
     .leftJoin(courses, eq(courses.id, academicTasks.courseId))
     .where(and(...conditions))
@@ -124,7 +125,7 @@ export async function listTasksDueBetween(
   to: Date,
 ): Promise<TaskListItem[]> {
   return db
-    .select(listColumns)
+    .select(taskListColumns)
     .from(academicTasks)
     .leftJoin(courses, eq(courses.id, academicTasks.courseId))
     .where(
@@ -144,7 +145,7 @@ export async function getTask(
 ): Promise<TaskDetail | null> {
   if (!isUuid(taskId)) return null;
   const [task] = await db
-    .select({ ...listColumns, description: academicTasks.description })
+    .select({ ...taskListColumns, description: academicTasks.description })
     .from(academicTasks)
     .leftJoin(courses, eq(courses.id, academicTasks.courseId))
     .where(and(eq(academicTasks.id, taskId), eq(academicTasks.userId, userId)));

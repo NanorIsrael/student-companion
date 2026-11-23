@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 7 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications). The dashboard is still a placeholder. See Section 12.3 of the scope.
+> **Status:** Step 8 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications, dashboard). Next: onboarding (step 9). See Section 12.3 of the scope.
 
 ## Stack
 
@@ -127,6 +127,12 @@ tests/
 - Failed emails are retried at most 3 times, at least 5 minutes apart, then marked `failed`. Reminders left `processing` by a crashed worker are recovered after 10 minutes. Email delivery is at-least-once: a crash between sending and recording can repeat one email.
 - Reminders for completed tasks or deleted accounts are cancelled, never sent.
 - `/notifications`: history newest first (20 per page), unread count on the bell in the header and sidebar, open (marks read and goes to the task) and "Mark all as read".
+
+## Dashboard
+
+- `/dashboard` (the home page) orders by urgency: **overdue** (highlighted), **due today**, then the **next 7 days**; beside them, today's remaining classes (the one in progress is marked) or the next class, and tasks completed in the last 7 days. Counts for overdue, to-do and unread notifications link to their lists; "Add task" and "Add class" are at the top.
+- Logic: `src/lib/dashboard.ts` (pure rules) and `src/server/dashboard/dashboard-service.ts` (one call loads everything).
+- A student with no classes and no tasks sees a "Get started" card instead of empty lists (to be replaced by the onboarding checklist in step 9).
 
 ## Database
 
