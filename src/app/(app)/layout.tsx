@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { AddTaskButton } from "@/components/navigation/add-task-button";
 import { BottomNav, SideNav } from "@/components/navigation/app-nav";
+import { NotificationBell } from "@/components/navigation/notification-bell";
 
 /**
  * Shell for signed-in pages: top bar + bottom tabs on phones, sidebar on
@@ -26,6 +27,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </Link>
         <SideNav />
         <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
+          <NotificationBell variant="sidebar" />
           <Link
             href="/profile"
             className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
@@ -41,24 +43,27 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="text-base font-semibold">
             Student Companion
           </Link>
-          <Link
-            href="/profile"
-            aria-label="Profile"
-            className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden
+          <div className="-mr-2 flex items-center">
+            <NotificationBell variant="icon" />
+            <Link
+              href="/profile"
+              aria-label="Profile"
+              className="flex size-11 items-center justify-center rounded-full text-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21a8 8 0 0 1 16 0" strokeLinecap="round" />
-            </svg>
-          </Link>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" strokeLinecap="round" />
+              </svg>
+            </Link>
+          </div>
         </header>
 
         {/* Bottom padding keeps content clear of the fixed tab bar on phones. */}

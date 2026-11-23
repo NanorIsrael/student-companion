@@ -22,5 +22,6 @@ export const config = {
     "/tasks/:path*",
     "/calendar/:path*",
     "/profile/:path*",
+    "/notifications/:path*",
   ],
 };

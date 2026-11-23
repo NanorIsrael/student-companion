@@ -23,6 +23,9 @@ const serverEnvSchema = z.object({
     .transform((value) => value === "true"),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
+
+  // Reminder worker (src/worker/reminders.ts)
+  REMINDER_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),
 });
 
 const parsed = serverEnvSchema.safeParse(process.env);

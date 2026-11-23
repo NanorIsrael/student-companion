@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 6 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar). The dashboard is still a placeholder, and reminders are stored but not yet sent (step 7). See Section 12.3 of the scope.
+> **Status:** Step 7 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications). The dashboard is still a placeholder. See Section 12.3 of the scope.
 
 ## Stack
 
@@ -118,6 +118,15 @@ tests/
 - `/calendar?view=day|week|month&date=YYYY-MM-DD`, rendered on the server from plain links (no client JavaScript). With no `view`, phones get the day agenda with a week strip and larger screens the week view.
 - Logic: `src/lib/calendar.ts` (ranges, navigation, merging classes and tasks per day); classes are expanded from their weekly slots within their term dates, tasks are placed on the day they fall in the student's time zone.
 - Entries show a label and icon (Class, Assignment, Test, Exam, …), not only a colour. Clashing classes sit side by side; month cells list tasks and a class count. Entries link to the task page or the class.
+
+## Reminders and notifications
+
+- **Run the worker** alongside the app: `pnpm worker` (polls every `REMINDER_POLL_INTERVAL_MS`, default 60 s). `pnpm worker --once` processes due reminders once and exits. In development, reminder emails land in Mailpit (http://localhost:8025).
+- Logic: `src/server/reminders/reminder-processor.ts`; entry point `src/worker/reminders.ts` (runs with tsx and the `react-server` condition so `server-only` modules load).
+- For each due reminder: claim it (`pending` → `processing`, `FOR UPDATE SKIP LOCKED`, so several workers are safe), create the in-app notification (unique per reminder), then send the email if the student has email reminders on.
+- Failed emails are retried at most 3 times, at least 5 minutes apart, then marked `failed`. Reminders left `processing` by a crashed worker are recovered after 10 minutes. Email delivery is at-least-once: a crash between sending and recording can repeat one email.
+- Reminders for completed tasks or deleted accounts are cancelled, never sent.
+- `/notifications`: history newest first (20 per page), unread count on the bell in the header and sidebar, open (marks read and goes to the task) and "Mark all as read".
 
 ## Database
 
