@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 3 of 10 done (project initialization, database schema, authentication). Dashboard, timetable, tasks and calendar are still placeholders (see Section 12.3 of the scope).
+> **Status:** Step 4 of 10 done (project initialization, database schema, authentication, class schedules). Dashboard, tasks and calendar are still placeholders (see Section 12.3 of the scope).
 
 ## Stack
 
@@ -94,6 +94,15 @@ tests/
 - With Cache Components, reading the session is request-time work, so components that call `requireUser()` must render inside `<Suspense>`.
 - Password reset emails go to **Mailpit** in development: open http://localhost:8025 to click the link.
 - **Account deletion is a soft delete** (`softDeleteAccount` in `src/server/account/account-service.ts`). It frees the email, ends all sessions, removes the password hash and cancels reminders.
+
+## Class schedules
+
+- Pages: `/timetable` (upcoming classes, weekly timetable, class list), `/timetable/new` (also `?from=<id>` to duplicate) and `/timetable/[id]/edit`.
+- Logic: `src/server/classes/class-service.ts` (database), `src/lib/timetable.ts` (pure overlap and occurrence logic, shared with the calendar and dashboard later), `src/lib/validation/class-schedule.ts`.
+- **Courses are implicit:** found by name (case-insensitive) or created from the class form, renamed from it (D20), and deleted once no class or task uses them.
+- **Clashes warn, don't block:** the form lists the clashing classes and offers "Save anyway"; the timetable shows clashing classes side by side.
+- Term dates (and, with "Save & add another", the venue) are pre-filled from the most recently saved class.
+- Times are wall-clock times in the student's time zone; `day_of_week` is 0 = Monday … 6 = Sunday.
 
 ## Database
 

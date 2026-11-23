@@ -927,6 +927,7 @@ All Phase 1 development decisions should support this objective.
 
 | D18 | Email is sent over SMTP with nodemailer: Mailpit in development, Resend's SMTP endpoint in production. Templates are plain TypeScript functions (HTML + text) with escaped user content. React Email is deferred. | One dependency and one code path for every environment. Resend stays the provider without its SDK. |
 | D19 | Better Auth's built-in rate limiter is left at its default (on in production only, in memory). No custom rate limiting is built (D9 still applies). | It comes free with the library and adds no Phase 1 work. It isn't relied on as the brute-force defence promised for later. |
+| D20 | Course name on the class form: a name matching another of the student's courses (case-insensitive) moves the class to that course; any other name while editing renames the class's current course everywhere. A blank course code keeps an existing course's code, except when editing that course's own class, where blank clears it. Edited classes are clash-checked again. | Implements "editing a course name or code from the class form updates it everywhere" without a course screen, while still letting a class be moved to an existing course. |
 
 ## Open Items (to resolve before or during Phase 1)
 

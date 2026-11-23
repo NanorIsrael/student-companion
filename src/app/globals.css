@@ -13,6 +13,7 @@
   --primary: #4338ca;
   --primary-foreground: #ffffff;
   --danger: #b91c1c;
+  --warning: #b45309;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +26,7 @@
     --primary: #818cf8;
     --primary-foreground: #0b1120;
     --danger: #f87171;
+    --warning: #fbbf24;
   }
 }
 
@@ -37,6 +39,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
