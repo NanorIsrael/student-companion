@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
 import { academicTasks, courses, reminders } from "@/db/schema";
 import type { ReminderStatus, TaskPriority, TaskStatus, TaskType } from "@/db/schema";
 import type { DbExecutor } from "@/db/types";
@@ -114,6 +114,27 @@ export async function listTasks(
     .where(and(...conditions))
     .orderBy(...order)
     .limit(limit);
+}
+
+/** Every task (pending or completed) due in [from, to), soonest first — for the calendar. */
+export async function listTasksDueBetween(
+  db: DbExecutor,
+  userId: string,
+  from: Date,
+  to: Date,
+): Promise<TaskListItem[]> {
+  return db
+    .select(listColumns)
+    .from(academicTasks)
+    .leftJoin(courses, eq(courses.id, academicTasks.courseId))
+    .where(
+      and(
+        eq(academicTasks.userId, userId),
+        gte(academicTasks.dueAt, from),
+        lt(academicTasks.dueAt, to),
+      ),
+    )
+    .orderBy(asc(academicTasks.dueAt), asc(academicTasks.createdAt));
 }
 
 export async function getTask(

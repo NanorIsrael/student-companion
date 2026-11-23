@@ -138,3 +138,23 @@ export function formatInstant(instant: Date, timeZone: string, withYear = true):
     hourCycle: "h23",
   }).format(instant);
 }
+
+/** "Monday 11 January 2027" (or without the year). */
+export function formatLongDate(isoDate: string, withYear = true): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: withYear ? "numeric" : undefined,
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "January 2027". */
+export function formatMonth(isoDate: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}

@@ -9,6 +9,7 @@ import {
   deleteTask,
   getTask,
   listTasks,
+  listTasksDueBetween,
   setTaskCompleted,
   TaskNotFoundError,
   updateTask,
@@ -202,5 +203,34 @@ describe("task service", () => {
       await expect(setTaskCompleted(db, intruder.id, id, true)).rejects.toThrow(TaskNotFoundError);
       await expect(deleteTask(db, intruder.id, id)).rejects.toThrow(TaskNotFoundError);
       expect(await getTask(db, owner.id, id)).toMatchObject({ status: "pending" });
+    }));
+  it("lists pending and completed tasks due within a time range", () =>
+    withRollback(async ({ db }) => {
+      const user = await createUser(db);
+      await createTask(
+        db,
+        user.id,
+        input({ title: "Before", dueAt: new Date("2027-02-28T23:59:00Z") }),
+      );
+      await createTask(
+        db,
+        user.id,
+        input({ title: "Start", dueAt: new Date("2027-03-01T00:00:00Z") }),
+      );
+      const done = await createTask(db, user.id, input({ title: "Done", dueAt: DUE }));
+      await setTaskCompleted(db, user.id, done, true, NOW);
+      await createTask(
+        db,
+        user.id,
+        input({ title: "End", dueAt: new Date("2027-03-08T00:00:00Z") }),
+      );
+
+      const tasks = await listTasksDueBetween(
+        db,
+        user.id,
+        new Date("2027-03-01T00:00:00Z"),
+        new Date("2027-03-08T00:00:00Z"),
+      );
+      expect(tasks.map((task) => task.title)).toEqual(["Start", "Done"]);
     }));
 });

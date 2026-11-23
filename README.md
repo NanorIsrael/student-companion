@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 5 of 10 done (project initialization, database schema, authentication, class schedules, tasks). Dashboard and calendar are still placeholders, and reminders are stored but not yet sent (step 7). See Section 12.3 of the scope.
+> **Status:** Step 6 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar). The dashboard is still a placeholder, and reminders are stored but not yet sent (step 7). See Section 12.3 of the scope.
 
 ## Stack
 
@@ -112,6 +112,12 @@ tests/
 - **Times:** entered in the student's time zone and stored in UTC (`zonedTimeToUtc` in `src/lib/dates.ts`, DST-aware).
 - **Reminders** (up to 3: presets or a custom time) are saved with the task. Saving replaces unsent reminders, so presets follow a changed due date; completing cancels them; reopening restores future ones. Sending them is step 7.
 - Courses are shared with the timetable (`src/server/courses/course-service.ts`) and removed once no class or task uses them.
+
+## Calendar
+
+- `/calendar?view=day|week|month&date=YYYY-MM-DD`, rendered on the server from plain links (no client JavaScript). With no `view`, phones get the day agenda with a week strip and larger screens the week view.
+- Logic: `src/lib/calendar.ts` (ranges, navigation, merging classes and tasks per day); classes are expanded from their weekly slots within their term dates, tasks are placed on the day they fall in the student's time zone.
+- Entries show a label and icon (Class, Assignment, Test, Exam, …), not only a colour. Clashing classes sit side by side; month cells list tasks and a class count. Entries link to the task page or the class.
 
 ## Database
 
