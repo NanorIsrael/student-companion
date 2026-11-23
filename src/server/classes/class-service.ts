@@ -169,7 +169,9 @@ export async function updateSchedule(
         startDate: input.startDate,
         endDate: input.endDate,
         // Bump even when only slots change, so "most recently saved" is accurate.
-        updatedAt: new Date(),
+        // Uses the database clock (like the insert default) so the order never
+        // depends on the app server's clock agreeing with the database's.
+        updatedAt: sql`clock_timestamp()`,
       })
       .where(eq(classSchedules.id, scheduleId));
 

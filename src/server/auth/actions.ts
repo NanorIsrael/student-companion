@@ -40,7 +40,8 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     return { status: "error", message: GENERIC_ERROR, values };
   }
 
-  redirect("/dashboard");
+  // New accounts go through the skippable setup (scope §5.1).
+  redirect("/welcome");
 }
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {

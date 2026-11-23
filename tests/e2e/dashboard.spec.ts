@@ -33,11 +33,14 @@ test("dashboard puts overdue first, then today and the week ahead", async ({ pag
   await addTask(page, "Final essay", isoDate(30), "12:00");
 
   await open(page, "/dashboard");
-  await expect(section(page, /Get started/)).toHaveCount(0);
+  // Checklist: a task exists now, classes and a default reminder don't yet.
+  await expect(section(page, /Get started/)).toContainText("1 of 3 done");
   await expect(main(page).getByRole("link", { name: "Overdue: 1" })).toBeVisible();
   await expect(main(page).getByRole("link", { name: "To do: 4" })).toBeVisible();
 
-  const headings = await main(page).getByRole("heading", { level: 2 }).allTextContents();
+  const headings = (await main(page).getByRole("heading", { level: 2 }).allTextContents()).filter(
+    (heading) => heading !== "Get started",
+  );
   expect(headings.slice(0, 3)).toEqual(["Overdue (1)", "Due today (1)", "Next 7 days (1)"]);
   await expect(section(page, /Overdue/)).toContainText("Lab report");
   await expect(section(page, /Due today/)).toContainText("Reading quiz");

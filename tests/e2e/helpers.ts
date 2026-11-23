@@ -37,13 +37,21 @@ export function uniqueEmail(): string {
   return `e2e-${randomUUID()}@example.com`;
 }
 
-/** Registers a new account through the UI and waits for the dashboard. */
-export async function register(page: Page, email = uniqueEmail(), name = "Ama Mensah") {
+/** Registers a new account through the UI and lands on the first setup step. */
+export async function registerOnly(page: Page, email = uniqueEmail(), name = "Ama Mensah") {
   await open(page, "/register");
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  return { email, name };
+}
+
+/** Registers, skips the onboarding setup and waits for the dashboard. */
+export async function register(page: Page, email = uniqueEmail(), name = "Ama Mensah") {
+  await registerOnly(page, email, name);
+  await page.getByRole("button", { name: "Skip setup" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   return { email, name };
 }

@@ -79,6 +79,15 @@ export async function saveClassAction(
   }
 
   const course = encodeURIComponent(parsed.data.courseName);
+  if (formData.get("flow") === "setup") {
+    // Onboarding: stay in setup, keeping the term dates for the next class.
+    const { startDate, endDate } = parsed.data;
+    redirect(
+      addAnother
+        ? `/welcome/classes?added=${course}&n=${version}&start=${startDate}&end=${endDate}`
+        : "/welcome/deadline",
+    );
+  }
   // `n` gives each "add another" visit a fresh form, even for the same course name.
   redirect(
     addAnother ? `/timetable/new?added=${course}&n=${version}` : `/timetable?saved=${course}`,

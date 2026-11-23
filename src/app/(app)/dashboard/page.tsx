@@ -8,14 +8,15 @@ import { requireUser } from "@/server/auth/session";
 import { getDashboard } from "@/server/dashboard/dashboard-service";
 import type { TaskListItem } from "@/server/tasks/task-service";
 import { PageSkeleton } from "../signed-in";
+import { OnboardingChecklist } from "./onboarding-checklist";
 import { TaskCard } from "../tasks/task-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <DashboardContent />
+      <DashboardContent searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -25,8 +26,13 @@ const primaryButton =
 const secondaryButton =
   "inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:flex-none";
 
-async function DashboardContent() {
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard">["searchParams"];
+}) {
   const user = await requireUser();
+  const justFinishedSetup = (await searchParams).welcome === "1";
   const now = new Date();
   const tz = user.timezone;
   const today = utcToZonedTime(now, tz).date;
@@ -34,7 +40,8 @@ async function DashboardContent() {
   const { tasks, counts, classes } = dashboard;
 
   const firstName = user.name.split(" ")[0];
-  const isNew = !dashboard.hasClasses && counts.pending + counts.completed === 0;
+  // Scope §5.1: a brand-new student sees the checklist instead of empty lists.
+  const isNew = !dashboard.hasClasses && !dashboard.hasTasks;
   const nothingDue = tasks.overdue.length + tasks.today.length + tasks.upcoming.length === 0;
 
   return (
@@ -56,6 +63,22 @@ async function DashboardContent() {
         </div>
       </header>
 
+      {justFinishedSetup ? (
+        <p
+          role="status"
+          className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
+        >
+          You&apos;re all set. This is your dashboard.
+        </p>
+      ) : null}
+
+      {dashboard.checklist ? (
+        <OnboardingChecklist
+          items={dashboard.checklist}
+          setupCompleted={dashboard.setupCompleted}
+        />
+      ) : null}
+
       <ul aria-label="Summary" className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat
           href="/tasks?status=overdue"
@@ -72,9 +95,7 @@ async function DashboardContent() {
         />
       </ul>
 
-      {isNew ? (
-        <GetStarted />
-      ) : (
+      {isNew && dashboard.checklist ? null : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-6 lg:col-span-2">
             {tasks.overdue.length > 0 ? (
@@ -284,51 +305,5 @@ function Stat({
         <span className="text-xs text-muted">{label}</span>
       </Link>
     </li>
-  );
-}
-
-/** Shown until the student has a class or a task (step 9 replaces it with the onboarding checklist). */
-function GetStarted() {
-  const steps = [
-    {
-      href: "/timetable/new",
-      title: "Add your classes",
-      text: "Enter each course once; it repeats every week.",
-    },
-    { href: "/tasks/new", title: "Add your first task", text: "Just a title and a due date." },
-    {
-      href: "/profile",
-      title: "Set a default reminder",
-      text: "Get emailed before every deadline.",
-    },
-  ];
-  return (
-    <section
-      aria-labelledby="get-started"
-      className="rounded-xl border border-line bg-surface p-4 sm:p-6"
-    >
-      <h2 id="get-started" className="text-lg font-semibold">
-        Get started
-      </h2>
-      <p className="mt-1 text-sm text-muted">Three quick steps and your dashboard fills itself.</p>
-      <ol className="mt-4 flex flex-col gap-2">
-        {steps.map((step, index) => (
-          <li key={step.href}>
-            <Link
-              href={step.href}
-              className="flex items-start gap-3 rounded-lg border border-line p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                {index + 1}
-              </span>
-              <span>
-                <span className="block font-medium">{step.title}</span>
-                <span className="block text-sm text-muted">{step.text}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }

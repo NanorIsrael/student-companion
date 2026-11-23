@@ -7,7 +7,7 @@ import { requireUser } from "@/server/auth/session";
 import { getSchedule, lastSavedClassDefaults } from "@/server/classes/class-service";
 import { listCourses } from "@/server/courses/course-service";
 import { PageSkeleton } from "../../signed-in";
-import { ClassForm } from "../class-form";
+import { ClassForm } from "@/components/classes/class-form";
 import { scheduleToFormValues } from "../form-values";
 
 export const metadata: Metadata = { title: "Add class" };

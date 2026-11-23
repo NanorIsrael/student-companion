@@ -23,5 +23,6 @@ export const config = {
     "/calendar/:path*",
     "/profile/:path*",
     "/notifications/:path*",
+    "/welcome/:path*",
   ],
 };

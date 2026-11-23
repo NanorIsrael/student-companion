@@ -9,7 +9,7 @@ import { splitByTerm, upcomingOccurrences } from "@/lib/timetable";
 import { requireUser } from "@/server/auth/session";
 import { listSchedules, type ClassSchedule } from "@/server/classes/class-service";
 import { PageSkeleton } from "../signed-in";
-import { WeeklyTimetable } from "./weekly-timetable";
+import { WeeklyTimetable } from "@/components/classes/weekly-timetable";
 
 export const metadata: Metadata = { title: "Timetable" };
 

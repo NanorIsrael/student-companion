@@ -22,6 +22,8 @@ type ClassFormProps = {
   courses: CourseOption[];
   /** Shows "Save & add another" (new classes only). */
   allowAddAnother?: boolean;
+  /** Used in the onboarding setup: saving returns to the setup steps. */
+  setup?: boolean;
 };
 
 const initialState: ClassFormState = { status: "idle", version: 0 };
@@ -31,6 +33,7 @@ export function ClassForm({
   initialValues,
   courses,
   allowAddAnother = false,
+  setup = false,
 }: ClassFormProps) {
   const [state, formAction, pending] = useActionState(
     saveClassAction.bind(null, scheduleId),
@@ -43,6 +46,7 @@ export function ClassForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
+      {setup ? <input type="hidden" name="flow" value="setup" /> : null}
       {state.status === "error" ? <FormMessage status="error" message={state.message} /> : null}
 
       {/* Keyed by response so the fields re-mount with the submitted values. */}
@@ -76,7 +80,13 @@ export function ClassForm({
           disabled={pending}
           className={`${buttonClass} bg-primary text-primary-foreground hover:opacity-90`}
         >
-          {pending ? "Saving…" : warning ? "Save anyway" : "Save class"}
+          {pending
+            ? "Saving…"
+            : warning
+              ? "Save anyway"
+              : setup
+                ? "Save and continue"
+                : "Save class"}
         </button>
         {allowAddAnother ? (
           <button
@@ -90,10 +100,10 @@ export function ClassForm({
           </button>
         ) : null}
         <Link
-          href="/timetable"
+          href={setup ? "/welcome/deadline" : "/timetable"}
           className={`${buttonClass} text-muted hover:text-foreground hover:underline`}
         >
-          Cancel
+          {setup ? "Skip to next step" : "Cancel"}
         </Link>
       </div>
     </form>

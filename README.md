@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 8 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications, dashboard). Next: onboarding (step 9). See Section 12.3 of the scope.
+> **Status:** Step 9 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications, dashboard, onboarding). Next: final testing, fixes and documentation (step 10). See Section 12.3 of the scope.
 
 ## Stack
 
@@ -132,7 +132,13 @@ tests/
 
 - `/dashboard` (the home page) orders by urgency: **overdue** (highlighted), **due today**, then the **next 7 days**; beside them, today's remaining classes (the one in progress is marked) or the next class, and tasks completed in the last 7 days. Counts for overdue, to-do and unread notifications link to their lists; "Add task" and "Add class" are at the top.
 - Logic: `src/lib/dashboard.ts` (pure rules) and `src/server/dashboard/dashboard-service.ts` (one call loads everything).
-- A student with no classes and no tasks sees a "Get started" card instead of empty lists (to be replaced by the onboarding checklist in step 9).
+
+## Onboarding
+
+- After registering, students go to `/welcome`, a skippable 3-step setup with its own focused layout ("Skip setup" on every step): **term dates** → **classes** (the class form in setup mode: "Save & add another" keeps venue and term dates, a mini-timetable shows what's been added, clash warnings inline) → **next deadline** (quick-add task plus an optional default reminder, also applied to that task).
+- Term dates travel from step 1 to step 2 in the URL; after the first class, its dates carry over (no term table).
+- Finishing or skipping sets `users.onboarding_completed_at`. The dashboard shows a checklist (add classes, add a task, set a default reminder) until every item is done or it is dismissed (`onboarding_checklist_dismissed_at`); a brand-new student sees it instead of empty lists.
+- Logic: `src/server/onboarding/`; pages in `src/app/(setup)/welcome/`.
 
 ## Database
 

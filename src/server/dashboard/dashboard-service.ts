@@ -5,6 +5,7 @@ import { classesForDashboard, partitionTasks, UPCOMING_DAYS } from "@/lib/dashbo
 import { addDays, utcToZonedTime, zonedTimeToUtc } from "@/lib/dates";
 import { listSchedules } from "@/server/classes/class-service";
 import { countUnread } from "@/server/notifications/notification-service";
+import { getOnboardingState, onboardingChecklist } from "@/server/onboarding/onboarding-service";
 import { countTasks, taskListColumns } from "@/server/tasks/task-service";
 
 /** Everything the dashboard shows, in one call. */
@@ -21,7 +22,7 @@ export async function getDashboard(
   // Pending tasks due before the end of the 7-day window (includes all overdue ones).
   const windowEnd = zonedTimeToUtc(addDays(local.date, UPCOMING_DAYS + 1), "00:00", user.timezone);
 
-  const [attention, recentlyCompleted, counts, schedules, unread] = await Promise.all([
+  const [attention, recentlyCompleted, counts, schedules, unread, onboarding] = await Promise.all([
     db
       .select(taskListColumns)
       .from(academicTasks)
@@ -51,15 +52,21 @@ export async function getDashboard(
     countTasks(db, user.id, now),
     listSchedules(db, user.id),
     countUnread(db, user.id),
+    getOnboardingState(db, user.id),
   ]);
+  const hasClasses = schedules.length > 0;
+  const hasTasks = counts.pending + counts.completed > 0;
 
   return {
     tasks: partitionTasks(attention, now, user.timezone),
     recentlyCompleted,
     counts,
     classes: classesForDashboard(schedules, local),
-    hasClasses: schedules.length > 0,
+    hasClasses,
+    hasTasks,
     unread,
+    setupCompleted: onboarding.setupCompleted,
+    checklist: onboardingChecklist(onboarding, { hasClasses, hasTasks }),
   };
 }
 
