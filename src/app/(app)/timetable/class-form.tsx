@@ -13,7 +13,7 @@ import {
   type ClassFormValues,
 } from "@/lib/validation/class-schedule";
 import { saveClassAction, type ClassFormState } from "@/server/classes/actions";
-import type { CourseOption } from "@/server/classes/class-service";
+import type { CourseOption } from "@/server/courses/course-service";
 
 type ClassFormProps = {
   /** null when adding a class. */

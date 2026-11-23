@@ -1,9 +1,10 @@
-import { and, asc, desc, eq, exists, inArray, sql } from "drizzle-orm";
-import { academicTasks, classSchedules, classSlots, courses } from "@/db/schema";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { classSchedules, classSlots, courses } from "@/db/schema";
 import type { DbExecutor } from "@/db/types";
 import { toHourMinute } from "@/lib/dates";
 import { findScheduleOverlaps, type ScheduleLike, type Slot } from "@/lib/timetable";
 import type { ClassScheduleInput } from "@/lib/validation/class-schedule";
+import { deleteCourseIfUnused } from "@/server/courses/course-service";
 
 /**
  * Class schedule business logic (PROJECT_SCOPE.md Feature 2).
@@ -19,20 +20,10 @@ export type ClassSchedule = ScheduleLike & {
   updatedAt: Date;
 };
 
-export type CourseOption = { id: string; name: string; code: string | null };
-
 export class ClassNotFoundError extends Error {
   constructor() {
     super("Class schedule not found");
   }
-}
-
-export async function listCourses(db: DbExecutor, userId: string): Promise<CourseOption[]> {
-  return db
-    .select({ id: courses.id, name: courses.name, code: courses.code })
-    .from(courses)
-    .where(eq(courses.userId, userId))
-    .orderBy(asc(sql`lower(${courses.name})`));
 }
 
 /** All of the user's classes with their weekly slots, ordered by course name. */
@@ -203,36 +194,6 @@ export async function deleteSchedule(
     if (!deleted) throw new ClassNotFoundError();
     await deleteCourseIfUnused(tx, userId, deleted.courseId);
   });
-}
-
-/** Removes a course once no class schedule or task references it. */
-export async function deleteCourseIfUnused(
-  db: DbExecutor,
-  userId: string,
-  courseId: string,
-): Promise<boolean> {
-  const deleted = await db
-    .delete(courses)
-    .where(
-      and(
-        eq(courses.id, courseId),
-        eq(courses.userId, userId),
-        sql`not ${exists(
-          db
-            .select({ one: sql`1` })
-            .from(classSchedules)
-            .where(eq(classSchedules.courseId, courseId)),
-        )}`,
-        sql`not ${exists(
-          db
-            .select({ one: sql`1` })
-            .from(academicTasks)
-            .where(eq(academicTasks.courseId, courseId)),
-        )}`,
-      ),
-    )
-    .returning({ id: courses.id });
-  return deleted.length > 0;
 }
 
 /**

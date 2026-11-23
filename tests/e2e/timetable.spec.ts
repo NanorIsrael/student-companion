@@ -1,19 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { formAlert, formStatus, open, register } from "./helpers";
-
-/** Visible form control by its exact label (hidden previous pages may stay mounted). */
-const field = (page: Page, label: string) =>
-  page.getByRole("main").getByLabel(label, { exact: true }).filter({ visible: true });
-
-function isoDate(offsetDays: number) {
-  const date = new Date();
-  date.setDate(date.getDate() + offsetDays);
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
+import { field, formAlert, formStatus, isoDate, open, register } from "./helpers";
 
 const term = { start: isoDate(-14), end: isoDate(90) };
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 4 of 10 done (project initialization, database schema, authentication, class schedules). Dashboard, tasks and calendar are still placeholders (see Section 12.3 of the scope).
+> **Status:** Step 5 of 10 done (project initialization, database schema, authentication, class schedules, tasks). Dashboard and calendar are still placeholders, and reminders are stored but not yet sent (step 7). See Section 12.3 of the scope.
 
 ## Stack
 
@@ -103,6 +103,15 @@ tests/
 - **Clashes warn, don't block:** the form lists the clashing classes and offers "Save anyway"; the timetable shows clashing classes side by side.
 - Term dates (and, with "Save & add another", the venue) are pre-filled from the most recently saved class.
 - Times are wall-clock times in the student's time zone; `day_of_week` is 0 = Monday … 6 = Sunday.
+
+## Tasks
+
+- Pages: `/tasks` (status tabs To do / Overdue / Done / All, type and course filters in the URL), `/tasks/new`, `/tasks/[id]` (details: the target for calendar entries and reminder links) and `/tasks/[id]/edit`. On phones a floating "Add task" button sits above the tab bar.
+- **Quick add:** only a title and due date are required; a blank time means 23:59. Type, course, priority and notes sit under "More details".
+- Logic: `src/server/tasks/task-service.ts`, `src/lib/validation/task.ts` (form shape, then UTC conversion and reminder rules), `src/lib/task-display.ts` (labels, overdue, type badges).
+- **Times:** entered in the student's time zone and stored in UTC (`zonedTimeToUtc` in `src/lib/dates.ts`, DST-aware).
+- **Reminders** (up to 3: presets or a custom time) are saved with the task. Saving replaces unsent reminders, so presets follow a changed due date; completing cancels them; reopening restores future ones. Sending them is step 7.
+- Courses are shared with the timetable (`src/server/courses/course-service.ts`) and removed once no class or task uses them.
 
 ## Database
 

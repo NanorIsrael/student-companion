@@ -85,3 +85,56 @@ export function formatDate(isoDate: string): string {
     timeZone: "UTC",
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+/** UTC offset of a time zone at an instant, in milliseconds (minute precision). */
+function timeZoneOffsetMs(timeZone: string, timestamp: number): number {
+  const minute = Math.floor(timestamp / 60_000) * 60_000;
+  const local = nowInTimeZone(timeZone, new Date(minute));
+  const [y, m, d] = local.date.split("-").map(Number);
+  const [hh, mm] = local.time.split(":").map(Number);
+  return Date.UTC(y, m - 1, d, hh, mm) - minute;
+}
+
+/**
+ * Converts a wall-clock date and time in `timeZone` to a UTC instant.
+ * Times skipped by a DST change resolve to the equivalent time after the change.
+ */
+export function zonedTimeToUtc(isoDate: string, time: string, timeZone: string): Date {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  const asIfUtc = Date.UTC(y, m - 1, d, hh, mm);
+  // Two passes: the offset at the first guess may differ across a DST change.
+  const firstGuess = asIfUtc - timeZoneOffsetMs(timeZone, asIfUtc);
+  const secondGuess = asIfUtc - timeZoneOffsetMs(timeZone, firstGuess);
+  const local = nowInTimeZone(timeZone, new Date(secondGuess));
+  if (local.date === isoDate && local.time === time) return new Date(secondGuess);
+  // The time doesn't exist (skipped by spring-forward): use the later candidate,
+  // which is the same distance after the change.
+  return new Date(Math.max(firstGuess, secondGuess));
+}
+
+/** A UTC instant as a wall-clock date and time in `timeZone`. */
+export function utcToZonedTime(instant: Date, timeZone: string) {
+  return nowInTimeZone(timeZone, instant);
+}
+
+/** Whole calendar days from `fromDate` to `toDate` (both YYYY-MM-DD). */
+export function daysBetween(fromDate: string, toDate: string): number {
+  return Math.round(
+    (Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) / 86_400_000,
+  );
+}
+
+/** "Fri, 14 Mar 2027, 17:00" in the user's time zone (year omitted when `withYear` is false). */
+export function formatInstant(instant: Date, timeZone: string, withYear = true): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: withYear ? "numeric" : undefined,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(instant);
+}

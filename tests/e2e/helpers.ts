@@ -18,6 +18,21 @@ export async function open(page: Page, path: string) {
 export const formAlert = (page: Page) => page.getByRole("main").getByRole("alert");
 export const formStatus = (page: Page) => page.getByRole("main").getByRole("status");
 
+/** Visible form control by its exact label (hidden previous pages may stay mounted). */
+export const field = (page: Page, label: string) =>
+  page.getByRole("main").getByLabel(label, { exact: true }).filter({ visible: true });
+
+/** A local calendar date (YYYY-MM-DD) `offsetDays` from today, in the browser's zone. */
+export function isoDate(offsetDays: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 export function uniqueEmail(): string {
   return `e2e-${randomUUID()}@example.com`;
 }

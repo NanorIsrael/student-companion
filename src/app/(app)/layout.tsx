@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { AddTaskButton } from "@/components/navigation/add-task-button";
 import { BottomNav, SideNav } from "@/components/navigation/app-nav";
 
 /**
@@ -66,6 +67,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
 
+      <AddTaskButton />
       <BottomNav />
     </div>
   );

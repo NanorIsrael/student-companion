@@ -9,10 +9,10 @@ import {
   findOverlaps,
   getSchedule,
   lastSavedClassDefaults,
-  listCourses,
   listSchedules,
   updateSchedule,
 } from "@/server/classes/class-service";
+import { listCourses } from "@/server/courses/course-service";
 import { createTask, createUser, withRollback } from "./db";
 
 function input(overrides: Partial<ClassScheduleInput> = {}): ClassScheduleInput {
