@@ -5,7 +5,7 @@ A mobile-first web app that helps students organize class schedules, assignments
 - **Requirements:** [`PROJECT_SCOPE.md`](./PROJECT_SCOPE.md) (Phase 1 / MVP only)
 - **Technology decisions:** [`tech-stack.md`](./tech-stack.md)
 
-> **Status:** Step 9 of 10 done (project initialization, database schema, authentication, class schedules, tasks, calendar, reminders and notifications, dashboard, onboarding). Next: final testing, fixes and documentation (step 10). See Section 12.3 of the scope.
+> **Status:** Phase 1 MVP complete (all 10 steps of scope Section 12.3). Deploying: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ## Stack
 
@@ -64,19 +64,25 @@ The first time you run end-to-end tests, install the browser: `pnpm exec playwri
 ```
 src/
   app/
-    (app)/            # signed-in area: dashboard, timetable, tasks, calendar
-    api/health/       # health check (app + database)
-  components/         # shared UI (navigation, page header, empty state)
+    (auth)/           # login, register, password reset
+    (app)/            # signed-in area: dashboard, timetable, tasks, calendar, notifications, profile
+    (setup)/welcome/  # onboarding setup after sign-up
+    api/              # health check and Better Auth handler
+    error.tsx, not-found.tsx, global-error.tsx
+  components/         # shared UI (navigation, forms, class form, weekly timetable)
   db/
     schema/           # Drizzle tables: auth, academics, notifications, enums
     migrations/       # generated SQL migrations (commit these)
-  lib/                # shared utilities: env, validation schemas, time zones
-  server/             # server-only logic: auth, account service, email
+  lib/                # pure logic: env, validation, dates/time zones, timetable, calendar, dashboard
+  server/             # server-only: services and actions per feature, email, reminder processor
+  worker/             # reminder worker entry point (pnpm worker)
   proxy.ts            # optimistic signed-out redirect
 tests/
   unit/               # Vitest (no database)
   integration/        # Vitest against PostgreSQL (each test rolls back)
-  e2e/                # Playwright
+  e2e/                # Playwright (phone + desktop)
+docs/
+  DEPLOYMENT.md       # production setup
 ```
 
 ## Conventions
@@ -146,6 +152,42 @@ tests/
 - Things Drizzle can't express go in a custom migration: `pnpm drizzle-kit generate --custom --name=<name>` (see `0002_defer_notification_reminder_fk.sql`).
 - Every table that holds student data has a `user_id`. Courses, tasks and reminders use composite foreign keys so records can only reference data owned by the same user.
 - `class_slots.day_of_week`: 0 = Monday … 6 = Sunday. Times are local to the user's time zone; instants are `timestamptz` (UTC).
+
+## Testing
+
+| Layer       | Where                | What it covers                                                                                                      |
+| ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Unit        | `tests/unit/`        | Pure logic: dates and time zones (incl. DST), validation, timetable overlaps, calendar ranges, dashboard grouping   |
+| Integration | `tests/integration/` | Services against real Postgres, each test in a rolled-back transaction: ownership checks, reminder delivery/retries |
+| End-to-end  | `tests/e2e/`         | Every user workflow in Chrome at phone (Pixel 7) and desktop sizes                                                  |
+
+- `tests/e2e/quality.spec.ts` runs [axe](https://github.com/dequelabs/axe-core) (WCAG 2.1 A/AA rules) on every main page and checks there's no horizontal scrolling at **360px** wide (scope 6.4, 6.5).
+- `tests/e2e/reminders.spec.ts` runs the real worker (`pnpm worker --once`) and reads the email from Mailpit.
+- End-to-end tests create their own accounts with unique emails, so they can run against a database that already has data.
+
+To run the end-to-end tests against a production build on another port (handy while `pnpm dev` is using 3000):
+
+```bash
+pnpm build
+CI=1 PORT=3100 APP_BASE_URL=http://localhost:3100 PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e
+```
+
+## API
+
+There is no separate REST API: pages read data in Server Components and changes go through Server Actions (`src/server/*/actions.ts`), which check the session and ownership themselves. The only HTTP endpoints are:
+
+| Endpoint          | Purpose                                                                     |
+| ----------------- | --------------------------------------------------------------------------- |
+| `GET /api/health` | `200 {"status":"ok","database":"ok"}`, or `503` if the database is down     |
+| `/api/auth/*`     | Better Auth (sign-up, sign-in, sign-out, password reset), used by the forms |
+
+## Error pages
+
+`src/app/not-found.tsx` handles unknown URLs and records that don't exist or belong to someone else (the same page either way). `src/app/error.tsx` shows a friendly message with a reference id and never internal details. `src/app/global-error.tsx` covers failures in the root layout.
+
+## Deployment
+
+See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md): the web and worker processes, environment variables, Resend email setup, how reminders behave when the worker is down, and known Phase 1 limits.
 
 ## Continuous integration
 

@@ -24,7 +24,7 @@ export function DeadlineForm({
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" noValidate>
+    <form action={formAction} className="flex flex-col gap-6">
       <FormMessage status={state.status} message={state.message} />
 
       <fieldset className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-6">

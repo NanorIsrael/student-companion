@@ -45,7 +45,7 @@ export function ClassForm({
   const confirmSuffix = warning ? "-confirmed" : "";
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form action={formAction} className="flex flex-col gap-5">
       {setup ? <input type="hidden" name="flow" value="setup" /> : null}
       {state.status === "error" ? <FormMessage status="error" message={state.message} /> : null}
 

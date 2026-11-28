@@ -117,7 +117,9 @@ test("shows field errors and keeps what was typed", async ({ page }) => {
 test("an unknown class shows the not-found page", async ({ page }) => {
   await register(page);
   await open(page, "/timetable/00000000-0000-4000-8000-000000000000/edit");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(
+    page.getByText("This page doesn't exist, or it may have been deleted."),
+  ).toBeVisible();
 });
 
 test("timetable pages do not scroll horizontally", async ({ page }) => {

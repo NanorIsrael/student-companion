@@ -95,29 +95,25 @@ async function TaskContent({
         {task.completedAt ? (
           <Detail label="Completed">{formatInstant(task.completedAt, tz)}</Detail>
         ) : null}
-        <div className="sm:col-span-2">
-          <Detail label="Reminders">
-            {task.reminders.length === 0 ? (
-              "None"
-            ) : (
-              <ul className="flex flex-col gap-1">
-                {task.reminders.map((reminder) => (
-                  <li key={reminder.id}>
-                    {reminderPresetLabel(reminder.offsetMinutes) ?? "Custom"}:{" "}
-                    {formatInstant(reminder.remindAt, tz)}{" "}
-                    <span className="text-muted">({REMINDER_STATUS_LABELS[reminder.status]})</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Detail>
-        </div>
+        <Detail label="Reminders" wide>
+          {task.reminders.length === 0 ? (
+            "None"
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {task.reminders.map((reminder) => (
+                <li key={reminder.id}>
+                  {reminderPresetLabel(reminder.offsetMinutes) ?? "Custom"}:{" "}
+                  {formatInstant(reminder.remindAt, tz)}{" "}
+                  <span className="text-muted">({REMINDER_STATUS_LABELS[reminder.status]})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Detail>
         {task.description ? (
-          <div className="sm:col-span-2">
-            <Detail label="Notes">
-              <p className="break-words whitespace-pre-wrap">{task.description}</p>
-            </Detail>
-          </div>
+          <Detail label="Notes" wide>
+            <p className="break-words whitespace-pre-wrap">{task.description}</p>
+          </Detail>
         ) : null}
       </dl>
 
@@ -143,9 +139,17 @@ async function TaskContent({
   );
 }
 
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+function Detail({
+  label,
+  wide = false,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
+    <div className={wide ? "sm:col-span-2" : undefined}>
       <dt className="text-xs font-medium tracking-wide text-muted uppercase">{label}</dt>
       <dd className="mt-1">{children}</dd>
     </div>

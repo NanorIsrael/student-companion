@@ -51,7 +51,7 @@ export function TaskForm({ taskId, initialValues, courses, cancelHref }: TaskFor
     values.description.trim() !== "";
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form action={formAction} className="flex flex-col gap-5">
       {state.status === "error" ? <FormMessage status="error" message={state.message} /> : null}
 
       {/* Keyed by response so the fields re-mount with the submitted values. */}

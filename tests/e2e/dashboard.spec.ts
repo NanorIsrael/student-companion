@@ -13,7 +13,7 @@ async function addTask(page: Page, title: string, dueDate: string, dueTime: stri
   await expect(page).toHaveURL(/\/tasks\?added=1$/);
 }
 
-test("a new student sees how to get started", async ({ page }) => {
+test("a new student sees the onboarding checklist", async ({ page }) => {
   await register(page);
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard: Hi Ama" })).toBeVisible();
   const start = section(page, /Get started/);
@@ -22,7 +22,7 @@ test("a new student sees how to get started", async ({ page }) => {
     "/timetable/new",
   );
   await expect(start.getByRole("link", { name: /Add your first task/ })).toBeVisible();
-  await expect(main(page).getByRole("link", { name: "Overdue: 0" })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: "Overdue 0" })).toBeVisible();
 });
 
 test("dashboard puts overdue first, then today and the week ahead", async ({ page }) => {
@@ -35,8 +35,8 @@ test("dashboard puts overdue first, then today and the week ahead", async ({ pag
   await open(page, "/dashboard");
   // Checklist: a task exists now, classes and a default reminder don't yet.
   await expect(section(page, /Get started/)).toContainText("1 of 3 done");
-  await expect(main(page).getByRole("link", { name: "Overdue: 1" })).toBeVisible();
-  await expect(main(page).getByRole("link", { name: "To do: 4" })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: "Overdue 1" })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: "To do 4" })).toBeVisible();
 
   const headings = (await main(page).getByRole("heading", { level: 2 }).allTextContents()).filter(
     (heading) => heading !== "Get started",
@@ -54,7 +54,7 @@ test("dashboard puts overdue first, then today and the week ahead", async ({ pag
     .click();
   await expect(section(page, /Overdue/)).toHaveCount(0);
   await expect(section(page, /Recently completed/)).toContainText("Lab report");
-  await expect(main(page).getByRole("link", { name: "Overdue: 0" })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: "Overdue 0" })).toBeVisible();
 });
 
 test("dashboard does not scroll horizontally", async ({ page }) => {

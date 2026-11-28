@@ -134,7 +134,6 @@ export function DayView({
                 <Link
                   href={calendarHref(explicitView, day.date)}
                   aria-current={isSelected ? "date" : undefined}
-                  aria-label={`${formatLongDate(day.date, false)}${isToday ? " (today)" : ""}: ${summary(day)}`}
                   className={`flex min-h-14 flex-col items-center justify-center rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
                     isSelected
                       ? "bg-primary text-primary-foreground"
@@ -143,10 +142,16 @@ export function DayView({
                         : "hover:bg-line/50"
                   }`}
                 >
-                  <span className="text-xs">
+                  {/* Screen readers get the full date; the letter and number are visual. */}
+                  <span className="sr-only">
+                    {`${formatLongDate(day.date, false)}${isToday ? " (today)" : ""}: ${summary(day)}`}
+                  </span>
+                  <span aria-hidden className="text-xs">
                     {DAY_SHORT_NAMES[dayOfWeek(day.date)].slice(0, 1)}
                   </span>
-                  <span className="tabular-nums">{Number(day.date.slice(8))}</span>
+                  <span aria-hidden className="tabular-nums">
+                    {Number(day.date.slice(8))}
+                  </span>
                   <span
                     aria-hidden
                     className={`mt-0.5 size-1.5 rounded-full ${busy ? (isSelected ? "bg-primary-foreground" : "bg-primary") : "bg-transparent"}`}
@@ -248,10 +253,13 @@ export function MonthView({
             >
               <Link
                 href={calendarHref("day", day.date)}
-                aria-label={`${formatLongDate(day.date)}${isToday ? " (today)" : ""}: ${summary(day)}`}
                 className="flex h-full flex-col gap-1 rounded focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
               >
+                <span className="sr-only">
+                  {`${formatLongDate(day.date)}${isToday ? " (today)" : ""}: ${summary(day)}`}
+                </span>
                 <span
+                  aria-hidden
                   className={`inline-flex size-7 items-center justify-center self-center rounded-full text-sm tabular-nums sm:self-start ${
                     isToday ? "bg-primary font-semibold text-primary-foreground" : ""
                   }`}

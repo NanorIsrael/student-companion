@@ -153,7 +153,9 @@ test("complete, reopen, overdue, edit and delete", async ({ page }) => {
 test("an unknown task shows the not-found page", async ({ page }) => {
   await register(page);
   await open(page, "/tasks/00000000-0000-4000-8000-000000000000");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(
+    page.getByText("This page doesn't exist, or it may have been deleted."),
+  ).toBeVisible();
 });
 
 test("task pages do not scroll horizontally", async ({ page }) => {

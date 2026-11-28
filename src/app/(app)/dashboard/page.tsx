@@ -298,11 +298,11 @@ function Stat({
     <li>
       <Link
         href={href}
-        aria-label={`${label}: ${value}`}
         className="flex flex-col rounded-xl border border-line bg-surface p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
       >
-        <span className={`text-2xl font-semibold tabular-nums ${color}`}>{value}</span>
-        <span className="text-xs text-muted">{label}</span>
+        {/* Label first in reading order ("Overdue 2"), number shown on top. */}
+        <span className="text-xs text-muted">{label}</span>{" "}
+        <span className={`order-first text-2xl font-semibold tabular-nums ${color}`}>{value}</span>
       </Link>
     </li>
   );
